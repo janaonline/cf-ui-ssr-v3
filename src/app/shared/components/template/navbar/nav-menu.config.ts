@@ -267,15 +267,17 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
   //   groupDefaultLabel: 'My Forms',
   //   visibility: { requiresAuth: true, roles: ['ULB'] },
   // },
-  {
-    id: 'state-dashboard',
-    order: 60,
-    label: 'State Dashboard',
-    hostApp: 'ui',
-    path: '/state-dashboard',
-    apps: ['ui', 'ssr', 'v2'],
-    visibility: { requiresAuth: true, roles: ['STATE_DASHBOARD', 'STATE'] },
-  },
+  // TS-1262: superseded by 'my-modules' above (State Dashboard is a card on V2's home page, under
+  // "Older Modules") — kept commented (not deleted) until verified in production, then remove for good.
+  // {
+  //   id: 'state-dashboard',
+  //   order: 60,
+  //   label: 'State Dashboard',
+  //   hostApp: 'ui',
+  //   path: '/state-dashboard',
+  //   apps: ['ui', 'ssr', 'v2'],
+  //   visibility: { requiresAuth: true, roles: ['STATE_DASHBOARD', 'STATE'] },
+  // },
   {
     id: 'review-xvi-fc',
     order: 70,
@@ -343,6 +345,14 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
         label: 'AFS Digitization Jobs',
         hostApp: 'v2',
         path: '/ocr/afs-digitization/list',
+        apps: ['v2'],
+      },
+      {
+        id: 'digitization.afs-digitization-evals',
+        order: 40,
+        label: 'AFS Digitization Evals',
+        hostApp: 'v2',
+        path: '/ocr/afs-digitization/evals',
         apps: ['v2'],
       },
     ],
