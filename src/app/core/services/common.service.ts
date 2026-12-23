@@ -226,9 +226,10 @@ export class CommonService {
   }
 
   /**
-   * SLB data is available from two sources: data submitted by ULBs and data uploaded to the DB.
-   * When stateCode is 'TS', both sources should be returned.
-   * For all other states, only data uploaded to DB should be returned.
+   * SLB data is available from three sources: data uploaded to the DB, data submitted by ULBs
+   * for the 15th FC (2021-22 to 2024-25) and for the 16th FC (2025-26 onwards).
+   * When stateCode is 'TS', all three sources should be returned.
+   * For all other states, the 15th FC data should not be returned.
    */
   slbYears(ulbId: string, stateCode: string) {
     let params = new HttpParams();

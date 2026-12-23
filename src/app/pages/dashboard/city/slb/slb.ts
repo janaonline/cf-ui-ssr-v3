@@ -20,7 +20,9 @@ import { PreLoader } from '../../../../shared/components/pre-loader/pre-loader';
 import { TabButtons } from '../../../../shared/components/tab-buttons/tab-buttons';
 import { DashboardService } from '../../dashboard-service';
 const ULB_START_YEAR = 2021;
-const MESSAGE = `Data shown here is based on submissions made by the ULBs as part of the 15th Finance Commission compliance.<br>CityFinance presents the information as provided and does not undertake separate verification.`;
+// From 2025-26 onwards the data comes from the 16th Finance Commission form.
+const XVI_FC_START_YEAR = 2025;
+const getMessage = (financeCommission: '15th' | '16th') => `Data shown here is based on submissions made by the ULBs as part of the ${financeCommission} Finance Commission compliance.<br>CityFinance presents the information as provided and does not undertake separate verification.`;
 
 @Component({
   selector: 'app-slb',
@@ -140,7 +142,8 @@ export class Slb implements OnInit, OnDestroy {
   /**
    * Determines whether a ULB is valid for comparison based on rules:
    * 1. Until 2020-21 (i.e., year < 2021): all ULBs are valid.
-   * 2. From 2021-22 onwards: only TS ULBs are valid.
+   * 2. From 2021-22 to 2024-25: only TS ULBs are valid.
+   * 3. From 2025-26 onwards: all ULBs are valid.
    *
    * @param compUlb - ULB object to validate
    * @param year - Selected financial year in format "YYYY-YY"
@@ -151,12 +154,12 @@ export class Slb implements OnInit, OnDestroy {
     const parseYear = parseInt(year.split('-')[0], 10);
     const stateCode = compUlb.state?.code ?? compUlb.code;
 
-    // Until 2020-21 all ULBs valid
-    if (parseYear < 2021) {
+    // Until 2020-21 and from 2025-26 all ULBs valid
+    if (parseYear < 2021 || parseYear >= XVI_FC_START_YEAR) {
       return true;
     }
 
-    // 2021-22 onwards only TS ULBs valid
+    // 2021-22 to 2024-25 only TS ULBs valid
     return stateCode.startsWith('TS');
   }
 
@@ -186,7 +189,8 @@ export class Slb implements OnInit, OnDestroy {
   }
 
   private getSlbData(): void {
-    if (this.showMessage()) this.message = MESSAGE;
+    if (this.showMessage())
+      this.message = getMessage(parseInt(this.year, 10) >= XVI_FC_START_YEAR ? '16th' : '15th');
     else this.message = '';
 
     const compareUlbId = this.isCompareUlb ? this.compareUlbObj._id : '';
@@ -207,6 +211,12 @@ export class Slb implements OnInit, OnDestroy {
             this.slbData = [];
             this.slbData = res.data;
             this.ulbName = this.slbData[0].ulbName;
+
+            // Compared ULB has no data for this year: show the benchmark, not 0.
+            if (this.isCompareUlb && this.slbData.every((item) => item.compPercentage == null)) {
+              this.isCompareUlb = false;
+              this.compareUlbName.set('');
+            }
           },
           error: (error) => {
             console.error('Failed to fetch data', error);
