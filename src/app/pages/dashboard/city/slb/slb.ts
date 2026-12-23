@@ -84,6 +84,7 @@ export class Slb implements OnInit, OnDestroy {
   currentSelectedButtonKey = signal<string>('');
   myForm!: FormGroup;
   private subscriptions: Subscription[] = [];
+  private slbRequest?: Subscription;
   private destroy$ = new Subject<void>();
 
   slbData!: ISlb[];
@@ -171,11 +172,16 @@ export class Slb implements OnInit, OnDestroy {
   resetSearch(): void {
     // console.log('isCompareUlb', this.isCompareUlb);
     if (this.isCompareUlb) {
-      this.isCompareUlb = false;
-      this.compareUlbName.set('');
+      this.clearCompareUlb();
       this.getSlbData();
     }
   }
+
+  private clearCompareUlb(): void {
+    this.isCompareUlb = false;
+    this.compareUlbName.set('');
+  }
+
   private showMessage(): boolean {
     const { year } = this;
 
@@ -193,11 +199,16 @@ export class Slb implements OnInit, OnDestroy {
       this.message = getMessage(parseInt(this.year, 10) >= XVI_FC_START_YEAR ? '16th' : '15th');
     else this.message = '';
 
+    // The year may have changed since the ULB was selected.
+    if (this.isCompareUlb && !this.isValidCompareUlb(this.compareUlbObj, this.year)) this.clearCompareUlb();
+
     const compareUlbId = this.isCompareUlb ? this.compareUlbObj._id : '';
 
     if (this.currentSelectedButtonKey()) {
       this.isLoading.set(true);
-      this.dashboardService
+      // Drop the previous request, so that a late response can't overwrite this one.
+      this.slbRequest?.unsubscribe();
+      this.slbRequest = this.dashboardService
         .fetchCitySlbChartData(
           this.currentSelectedButtonKey(),
           compareUlbId,
@@ -213,10 +224,7 @@ export class Slb implements OnInit, OnDestroy {
             this.ulbName = this.slbData[0].ulbName;
 
             // Compared ULB has no data for this year: show the benchmark, not 0.
-            if (this.isCompareUlb && this.slbData.every((item) => item.compPercentage == null)) {
-              this.isCompareUlb = false;
-              this.compareUlbName.set('');
-            }
+            if (this.isCompareUlb && this.slbData.every((item) => item.compPercentage == null)) this.clearCompareUlb();
           },
           error: (error) => {
             console.error('Failed to fetch data', error);
@@ -347,6 +355,7 @@ export class Slb implements OnInit, OnDestroy {
 
 
   ngOnDestroy(): void {
+    this.slbRequest?.unsubscribe();
     this.subscriptions.forEach((sub) => sub.unsubscribe());
     this.destroy$.next();
     this.destroy$.complete();
