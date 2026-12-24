@@ -88,7 +88,7 @@ export class Slb implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   slbData!: ISlb[];
-  chartData!: ChartConfig[];
+  chartData: ChartConfig[] = [];
   isCompareUlb: boolean = false;
   message: string = '';
   isLoading = signal<boolean>(true);
@@ -228,7 +228,11 @@ export class Slb implements OnInit, OnDestroy {
           },
           error: (error) => {
             console.error('Failed to fetch data', error);
-            this.isCompareUlb = false;
+            this.clearCompareUlb();
+            // Charts of the previous selection must not stay under the new one.
+            this.chartData = [];
+            this.legendItems = [];
+            this.isLoading.set(false);
           },
           complete: () => {
             this.createChartRes();

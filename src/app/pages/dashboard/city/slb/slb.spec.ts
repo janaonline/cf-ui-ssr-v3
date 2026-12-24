@@ -101,4 +101,26 @@ describe('Slb', () => {
     expect(component.compareUlbName()).toBe('');
     expect(component.chartData[0].datasets[0].label).toBe('Benchmark');
   });
+
+  it('should stop loading and drop the old charts when a request fails', () => {
+    spyOn(console, 'error');
+    component.onUlbSelected(TS_ULB);
+    respond(lastRequest(), 70);
+    expect(component.chartData.length).toBe(1);
+
+    component.myForm.patchValue({ year: '2024-25' });
+    lastRequest().response.error(new Error('Server error'));
+
+    expect(component.isLoading()).toBeFalse();
+    expect(component.chartData).toEqual([]);
+    expect(component.legendItems).toEqual([]);
+    expect(component.compareUlbName()).toBe('');
+
+    component.myForm.patchValue({ year: '2025-26' });
+    expect(component.isLoading()).toBeTrue();
+    expect(lastRequest().compareUlbId).toBe('');
+    respond(lastRequest(), null);
+    expect(component.isLoading()).toBeFalse();
+    expect(component.chartData.length).toBe(1);
+  });
 });
