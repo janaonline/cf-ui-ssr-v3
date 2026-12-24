@@ -62,6 +62,10 @@
   </div>
   }
 
+  @if (!chartData.length) {
+  <app-no-data-found></app-no-data-found>
+  }
+
   <!-- Charts -->
   <div class="slbs-container">
     @for (item of chartData; track $index) {
