@@ -56,7 +56,8 @@ export class CitySearch implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.destroy$),
         debounceTime(400),
-        distinctUntilChanged(),
+        // Repeat a search if its results are gone, e.g. when the parent cleared the selected ULB.
+        distinctUntilChanged((previous, current) => previous === current && this.filteredUlbs().length > 0),
         filter((value) => value.length > 1),
         switchMap((value) => {
           if (!value?.trim()) {
